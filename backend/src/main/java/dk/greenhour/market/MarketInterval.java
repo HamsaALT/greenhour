@@ -39,6 +39,10 @@ public class MarketInterval {
     @Column(name = "source", nullable = false)
     private String source;
 
+    /** 60 for hourly prices (before October 2025), 15 for quarter-hour prices. */
+    @Column(name = "resolution_minutes", nullable = false)
+    private int resolutionMinutes = 15;
+
     protected MarketInterval() {
     }
 
@@ -74,6 +78,10 @@ public class MarketInterval {
 
     public boolean isCo2Forecast() {
         return co2Forecast;
+    }
+
+    public int getResolutionMinutes() {
+        return resolutionMinutes;
     }
 
     public record Key(PriceArea priceArea, Instant intervalStart) implements Serializable {

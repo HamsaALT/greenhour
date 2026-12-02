@@ -66,6 +66,27 @@ class EnergiDataServiceClientTest {
     }
 
     @Test
+    void requestsHourlyElspotprices() {
+        server.expect(requestTo(startsWith("https://api.example.test/dataset/Elspotprices")))
+            .andExpect(queryParam("columns", "HourUTC%2CPriceArea%2CSpotPriceDKK"))
+            .andExpect(queryParam("filter", "%7B%22PriceArea%22%3A%5B%22DK1%22%2C%22DK2%22%5D%7D"))
+            .andRespond(withSuccess("""
+                {"records":[
+                  {"HourUTC":"2023-12-01T00:00:00","HourDK":"2023-12-01T01:00:00","PriceArea":"DK1",
+                   "SpotPriceDKK":764.239990,"SpotPriceEUR":102.519997}
+                ]}""", MediaType.APPLICATION_JSON));
+
+        var prices = client.fetchHourlyPrices(FROM, TO);
+
+        assertThat(prices).singleElement().satisfies(p -> {
+            assertThat(p.start()).isEqualTo(Instant.parse("2023-12-01T00:00:00Z"));
+            assertThat(p.priceArea()).isEqualTo("DK1");
+            assertThat(p.priceDkkPerMwh()).isEqualByComparingTo("764.23999");
+        });
+        server.verify();
+    }
+
+    @Test
     void readsCo2Records() {
         server.expect(requestTo(startsWith("https://api.example.test/dataset/CO2EmisProg")))
             .andRespond(withSuccess("""

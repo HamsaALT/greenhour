@@ -43,6 +43,15 @@ public class EnergiDataServiceClient {
             new ParameterizedTypeReference<>() {});
     }
 
+    /**
+     * Hourly spot prices in DKK per MWh, one record per hour and area. Energinet's data set
+     * for the period before the market moved to quarter hours on 1 October 2025.
+     */
+    public List<HourlyPriceRecord> fetchHourlyPrices(Instant from, Instant to) {
+        return fetch("Elspotprices", "HourUTC,PriceArea,SpotPriceDKK", from, to,
+            new ParameterizedTypeReference<>() {});
+    }
+
     /** Measured CO2 intensity, one record per 5 minutes and area. Only covers the past. */
     public List<Co2Record> fetchCo2(Instant from, Instant to) {
         return fetch("CO2Emis", "Minutes5UTC,PriceArea,CO2Emission", from, to,
@@ -117,6 +126,17 @@ public class EnergiDataServiceClient {
         @JsonProperty("TimeUTC") LocalDateTime timeUtc,
         @JsonProperty("PriceArea") String priceArea,
         @JsonProperty("DayAheadPriceDKK") BigDecimal priceDkkPerMwh) {
+
+        public Instant start() {
+            return timeUtc.toInstant(ZoneOffset.UTC);
+        }
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record HourlyPriceRecord(
+        @JsonProperty("HourUTC") LocalDateTime timeUtc,
+        @JsonProperty("PriceArea") String priceArea,
+        @JsonProperty("SpotPriceDKK") BigDecimal priceDkkPerMwh) {
 
         public Instant start() {
             return timeUtc.toInstant(ZoneOffset.UTC);
